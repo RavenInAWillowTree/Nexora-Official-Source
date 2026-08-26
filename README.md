@@ -117,10 +117,6 @@ Song Folder
 ├── song.ogg / song.egg
 ├── cover.png
 ├── world-360.mp4
-│
-└── Nexora
-    └── Media
-        └── world-360.mp4
 ```
 
 The root `world-360.mp4` file is required for MBF compatibility.
