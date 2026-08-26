@@ -1,6 +1,6 @@
-## Nexora
+# Nexora
 
-# Nexora is a Beat Saber Quest mod that allows custom maps to use synchronized 360° video environments.
+## Nexora is a Beat Saber Quest mod that allows custom maps to use synchronized 360° video environments.
 
 Nexora creates cinematic experiences by displaying pre-rendered 360° videos around the player using video domes. Instead of rendering complex environments in real time, Nexora allows creators to render the world beforehand and play it back during gameplay.
 
