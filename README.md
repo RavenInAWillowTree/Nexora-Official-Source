@@ -1,112 +1,235 @@
-# Nexora 0.2.0 — Beat Saber Quest
+Nexora
 
-Nexora is a separate Quest mod for map-synchronised pre-rendered 360° worlds.
-It is not Vivify and has no dependency on Synapse Server.
+Nexora is a Beat Saber Quest mod that allows custom maps to use synchronized 360° video environments.
 
-## Fixed architecture
+Nexora creates cinematic experiences by displaying pre-rendered 360° videos around the player using video domes. Instead of rendering complex environments in real time, Nexora allows creators to render the world beforehand and play it back during gameplay.
 
-- **Map ZIP:** 360° video, beatmap data, Nexora events and only live assets
-  still required for gameplay, sabers, notes or interactive effects.
-- **Nexora mod:** runtime-created inward-facing sphere/dome, video decoder,
-  mono/stereo projection, song synchronization, deformation/effects and
-  lifecycle logic.
-- The map never ships a Nexora sphere prefab. `Nexora.LoadVideo` resolves a
-  safe path inside the selected custom-map directory and creates/configures
-  the runtime dome automatically.
-- Absolute paths, `..`, missing files and remote URLs are rejected. Media is
-  not read from a shared mod folder.
+Overview
 
-This preserves Nexora's purpose: expensive Vivify scenery is pre-rendered to
-video, not rebuilt as full live 3D. Notes, sabers and selected interactive
-Vivify camera/gameplay effects can remain live and separate.
+Nexora was created to expand the possibilities of Beat Saber custom content by allowing creators to add large-scale cinematic environments, animated worlds, and music-synchronized visuals.
 
-## Runtime features
+The mod is designed around performance-friendly rendering using pre-rendered video while still allowing advanced visual experiences.
 
-- Mono, over/under and side-by-side stereo equirectangular projection.
-- Up to 1–6 layers (three by default), preloading and cross-fades.
-- Song-time drift correction, practice speed, seek, pause/resume, restart,
-  focus loss and safe scene retirement.
-- Rotation, scale, offset, opacity, brightness, tint, exposure, hue,
-  saturation, deformation, ripple, twist, pinch, pulse, fog, scanlines,
-  vignette, pixelation, chromatic split, kaleidoscope and additive blending.
-- Camera-effect events implemented in the Nexora dome shader itself. Quest never
-  attaches a framebuffer `OnRenderImage` component, avoiding the known
-  Single-Pass Multiview compositor-freeze path and keeping Nexora independent
-  from Vivify's render pipeline.
+Features
 
-## Map example
+* 360° video environments
+* Music synchronization
+* Map event support
+* Video dome rendering
+* Multiple dome layers
+* Camera effects
+* Custom cinematic worlds
+* Support for mono and stereo 360° videos
+* Performance-focused rendering
 
-Put the actual file at `Nexora/Media/mountains.mp4` inside the map ZIP and add
-the same `mountains.mp4` at the map root for MBF compatibility. Add `Nexora`
-to the difficulty requirements, and author:
+How Nexora Works
 
-```json
-[
-  {
-    "b": 0,
-    "t": "Nexora.LoadVideo",
-    "d": {
-      "id": "world",
-      "media": "Nexora/Media/mountains.mp4",
-      "radius": 90,
-      "projection": "mono",
-      "opacity": 0,
-      "autoplay": true,
-      "syncToSong": true
-    }
-  },
-  {
-    "b": 2,
-    "t": "Nexora.AnimateDome",
-    "d": {"id": "world", "opacity": 1, "durationSeconds": 3, "ease": "inOut"}
-  }
-]
-```
+Nexora loads a 360° video file included inside a Beat Saber map.
 
-Use the separate `Vivify-to-Nexora-Converter` project to embed media, preserve
-required live events and generate these events automatically.
+The video is displayed on a dome surrounding the player, creating the illusion of being inside a fully animated environment.
 
-`projection` accepts `mono`, `topBottom`/`overUnder`/`tb`/`ou`, and
-`sideBySide`/`sbs`. `flipX`, `flipY`, and `swapEyes` correct common exporter
-orientation/eye-order mismatches without re-encoding. For geometrically
-correct equirectangular packing, mono is 2:1, OU is 1:1 (two 2:1 eyes stacked),
-and SBS is 4:1 (two 2:1 eyes side by side).
+The map data controls:
 
-## Build and package
+* Which video file is loaded
+* Timing and synchronization
+* Visual events
+* Optional effects
 
-```bash
-qpm restore
-./scripts/build.sh
-python3 ./scripts/validate_contract.py
-./scripts/build_assets.sh
-python3 ./scripts/package_qmod.py
-python3 ./scripts/package_source.py
-```
+Technical Information
 
-Output: `release/Nexora-Quest-0.2.0.qmod`. The package script requires a real
-Android UnityFS shader bundle, AArch64 ELF runtime, correct manifest target and
-clean ZIP without macOS metadata.
+Supported Video Formats
 
-Target: Beat Saber Quest `1.40.8_7379`, Scotland2, Unity `2021.3.16f1`, Android
-NDK `27.3.13750724+preview-0`.
+Nexora supports:
 
-## Estimated performance — not a guarantee
+* MP4
+* H.264
+* HEVC
+* Equirectangular 360° video
+* 2:1 aspect ratio
+* Mono video
+* Over-Under (OU)
+* Side-by-Side (SBS)
 
-These are starting estimates only; do not rely on them without testing the
-exact headset, codec, bitrate, effects and map.
+Recommended Video Settings
 
-| Headset | Conservative start | Higher-quality experiment |
-|---|---|---|
-| Quest 2 | H.264 2048×1024, 30–60 fps | 2880×1440 at 30 fps |
-| Quest Pro | H.264/HEVC 2880×1440, 60 fps | 3840×1920 at 30 fps |
-| Quest 3 / 3S | HEVC 3840×1920, 30–60 fps | 4K 90/120 only as an unproven stress test |
+Setting	Recommended
+Resolution	3840×1920 or higher
+Frame rate	30–60 FPS
+Container	MP4
+Codec	H.264 or HEVC
 
-4K/120 is an authoring target, not confirmed stable performance. If frames
-drop, reduce camera effects, layer count, fps, bitrate, then resolution.
+Map Structure
 
-## Validation boundary
+A Nexora map contains the normal Beat Saber files plus Nexora media files.
 
-An ARM64 build and valid QMOD prove source/build/package consistency only.
-Actual video decode, both-eye stereo, visual quality and sustained performance
-must be verified in the exact Beat Saber map on the target Quest. See
-`docs/EVENT_REFERENCE.md` and `docs/NEXORA_CONTRACT.md`.
+Song Folder
+│
+├── Info.dat
+├── ExpertPlusStandardNexora.dat
+├── song.ogg / song.egg
+├── cover.png
+│
+└── Nexora
+    └── Media
+        └── world-360.mp4
+
+DAT File Integration
+
+Nexora requires the map .dat file to define the video that should be loaded.
+
+The .dat file contains information such as:
+
+* Video file reference
+* Playback information
+* Synchronization events
+* Visual controls
+
+If the video file is included but is not referenced inside the .dat file, Nexora cannot load the environment and may display a black background.
+
+MBF Compatibility
+
+For a Nexora map to be uploaded through ModsBeforeFriday (MBF), the MP4 video file must also be placed in the root folder of the map.
+
+Example:
+
+Song Folder
+│
+├── Info.dat
+├── ExpertPlusStandardNexora.dat
+├── song.ogg / song.egg
+├── cover.png
+├── world-360.mp4
+│
+└── Nexora
+    └── Media
+        └── world-360.mp4
+
+The root world-360.mp4 file is required for MBF compatibility.
+
+Without the root video file, MBF may fail validation or reject the upload.
+
+Installation Guide
+
+Requirements
+
+Before using Nexora, users need:
+
+* A compatible Beat Saber Quest installation
+* A supported mod loader
+* Nexora installed
+* A Nexora-compatible map
+
+Installing a Nexora Map
+
+1. Download a Nexora-compatible map.
+2. Install the map using a Beat Saber modding tool.
+3. Make sure the required video files are included.
+4. Launch Beat Saber.
+5. Play the map.
+
+If installed correctly, the 360° environment will appear during gameplay.
+
+Creator Guide
+
+Creators can make Nexora content using the following workflow:
+
+1. Create a 360° environment in a 3D engine.
+2. Render the environment as a 360° video.
+3. Export the video as world-360.mp4.
+4. Add the video to the map package.
+5. Add Nexora information to the map .dat file.
+6. Add synchronization events.
+7. Test the map in Beat Saber.
+
+Performance
+
+Nexora reduces the need for real-time environment rendering by using pre-rendered video.
+
+Advantages
+
+* Complex lighting can be baked into the video.
+* Large environments can be displayed efficiently.
+* Advanced animations can be created without real-time calculations.
+
+Main Performance Costs
+
+* Video decoding
+* Texture uploading
+* Additional visual effects
+
+Configuration
+
+Nexora includes configurable options such as:
+
+* Enable or disable Nexora
+* File logging
+* Camera effects
+* Maximum video layers
+* Synchronization tolerance
+* Dome resolution
+
+Troubleshooting
+
+Black Screen
+
+Possible causes:
+
+* Missing video file
+* Incorrect file path
+* Video not defined in the DAT file
+* Unsupported video format
+
+Video Does Not Load
+
+Check:
+
+* File name
+* Folder location
+* Video encoding
+* Map DAT configuration
+
+MBF Upload Problems
+
+Make sure:
+
+* world-360.mp4 exists in the map root folder
+* Nexora data exists in the DAT file
+* File names match exactly
+
+Development
+
+Nexora was created by Liam Sitbon as a standalone Beat Saber visual mod.
+
+The project focuses on creating cinematic environments using synchronized 360° video technology.
+
+Nexora is separate from Vivify and does not directly render Vivify environments.
+
+Credits
+
+Liam Sitbon — Creator, developer, and maintainer
+
+License
+
+Nexora is licensed under the MIT License.
+
+The MIT License allows users to:
+
+* Use the software for any purpose
+* Modify the source code
+* Distribute copies of the software
+* Include the software in other projects
+
+Redistributed copies must include the original copyright notice and license text.
+
+Copyright © Liam Sitbon
+
+Trivia
+
+* The name Nexora comes from the idea of “Next Aura.”
+* Nexora was designed for cinematic Beat Saber experiences.
+* Nexora uses pre-rendered environments instead of full real-time 3D rendering.
+* Nexora was created for custom map creators who want advanced visuals.
+
+Official Links
+
+* Nexora GitHub Repository
