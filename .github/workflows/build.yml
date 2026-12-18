@@ -1,0 +1,55 @@
+
+name: Build Nexora Quest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Nexora source
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build unzip
+
+      - name: Install Quest Package Manager
+        run: |
+          curl -fL https://github.com/QuestPackageManager/QPM.CLI/releases/download/v1.5.12/qpm-linux-x64.zip -o /tmp/qpm.zip
+          unzip -q /tmp/qpm.zip -d /tmp/qpm
+          QPM_BIN=$(find /tmp/qpm -type f -name qpm | head -n 1)
+          test -n "$QPM_BIN"
+          sudo install -m 755 "$QPM_BIN" /usr/local/bin/qpm
+
+      - name: Install Android NDK r27d
+        run: |
+          sdkmanager --install "ndk;27.3.13750724"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
+
+      - name: Restore Nexora dependencies
+        run: qpm restore
+
+      - name: Configure and compile Nexora
+        run: |
+          printf '%s\n' "$ANDROID_NDK_HOME" > ndkpath.txt
+          bash scripts/build.sh
+
+      - name: Verify compiled library
+        run: |
+          file build/libNexora.so
+          sha256sum build/libNexora.so
+
+      - name: Upload compiled Nexora library
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Patched-ARM64
+          path: build/libNexora.so
+          if-no-files-found: error
