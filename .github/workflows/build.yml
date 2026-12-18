@@ -31,7 +31,9 @@ jobs:
 
       - name: Install Android NDK r27d
         run: |
-          sdkmanager --install "ndk;27.3.13750724"
+          if [ ! -d "$ANDROID_HOME/ndk/27.3.13750724" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.3.13750724"
+          fi
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
 
       - name: Restore Nexora dependencies
