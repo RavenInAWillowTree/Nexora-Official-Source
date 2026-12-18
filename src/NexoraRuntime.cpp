@@ -17,6 +17,7 @@
 #include "UnityEngine/MeshFilter.hpp"
 #include "UnityEngine/MeshRenderer.hpp"
 #include "UnityEngine/Object.hpp"
+#include "UnityEngine/HideFlags.hpp"
 #include "UnityEngine/Quaternion.hpp"
 #include "UnityEngine/Shader.hpp"
 #include "UnityEngine/Texture.hpp"
@@ -453,6 +454,10 @@ void Runtime::LateLoad() {
               return requirement == std::string(kCapability);
             });
         if (requiresNexora && !runtime.HasQuestShaderAssets()) {
+    PaperLogger.warn("Nexora PATCH: shader check failed at map selection; attempting reload");
+    runtime.LoadAssets();
+}
+          if (requiresNexora && !runtime.HasQuestShaderAssets()) {
           SongCore::API::PlayButton::DisablePlayButton(
               std::string(kCapability),
               "Nexora's Quest shader asset is missing. Reinstall the complete Nexora QMOD.");
@@ -498,7 +503,7 @@ void Runtime::EnsureBehaviour() {
 }
 
 void Runtime::LoadAssets() {
-  if (Alive(_domeShader)) return;
+  if (HasQuestShaderAssets()) return;
   try {
     if (!Alive(_assetBundle)) {
       std::string const paths[] = {
@@ -534,6 +539,15 @@ void Runtime::LoadAssets() {
 
     if (Alive(_domeShader) && _domeShader->get_name() == u"Nexora/VideoDome" &&
         _domeShader->get_isSupported()) {
+        _assetBundle->set_hideFlags(UnityEngine::HideFlags::DontUnloadUnusedAsset);
+
+if (Alive(_domeTemplate)) {
+    _domeTemplate->set_hideFlags(UnityEngine::HideFlags::DontUnloadUnusedAsset);
+}
+
+_domeShader->set_hideFlags(UnityEngine::HideFlags::DontUnloadUnusedAsset);
+
+PaperLogger.info("Nexora PATCH: protected bundle, material and shader from unused-asset cleanup");
       PaperLogger.info("Nexora dome shader ready: '{}'", _domeShader->get_name());
     } else {
       _domeShader = nullptr;
